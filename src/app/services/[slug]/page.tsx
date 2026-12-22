@@ -1,13 +1,21 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { services } from "@/data/services";
-import { regions } from "@/data/regions";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { getMetadata } from "@/lib/seo";
+import { getPageCandidateByPath, getServiceBySlug } from "@/lib/v2/resolver";
+import { buildMetadataForCandidateV2 } from "@/lib/v2/meta-engine";
+import { isCandidateAccessibleV2 } from "@/lib/v2/navigation-hubs";
+import { isLocalQaModeEnabledV2, isPreviewEnvironmentV2 } from "@/lib/v2/indexing-engine";
+import { PHASE1_APPROVED_PAGE_IDS_V2, PHASE1_PUBLICATION_ENABLED_V2 } from "@/data/v2/publication.registry";
+import { getHeroSlotByIdV2 } from "@/lib/v2/hero-slots";
+import { resolveContactForRouteV2 } from "@/lib/v2/contact-resolver";
+import V2ServicePageView from "@/components/v2/V2ServicePageView";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -18,8 +26,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = services.find((s) => s.slug === slug);
 
   if (!service) {
+    // Check V2 representative service (strictly gated by Local QA / publication gate)
+    const v2Service = getServiceBySlug(slug);
+    const candidate = v2Service ? getPageCandidateByPath(`/services/${v2Service.slug}`) : null;
+    if (v2Service && candidate && isCandidateAccessibleV2(candidate)) {
+      const meta = buildMetadataForCandidateV2(candidate, {
+        isPreviewEnv: isPreviewEnvironmentV2(),
+        publicationEnabled: PHASE1_PUBLICATION_ENABLED_V2,
+        approvedPageIds: PHASE1_APPROVED_PAGE_IDS_V2,
+      });
+      if (meta.valid) {
+        return {
+          title: { absolute: meta.title },
+          description: meta.description,
+          alternates: meta.canonical ? { canonical: meta.canonical } : undefined,
+          robots: meta.robots,
+          openGraph: {
+            title: meta.openGraph.title,
+            description: meta.openGraph.description,
+            url: meta.openGraph.url ?? undefined,
+            images: [
+              {
+                url: meta.openGraph.imageUrl,
+                width: meta.openGraph.imageWidth,
+                height: meta.openGraph.imageHeight,
+                alt: meta.openGraph.imageAlt,
+              },
+            ],
+          },
+        };
+      }
+    }
     return {
-      title: "서비스를 찾을 수 없습니다",
+      title: { absolute: "서비스를 찾을 수 없습니다 | 레인가드" },
+      robots: { index: false, follow: false },
     };
   }
 
@@ -45,8 +85,17 @@ export default async function ServiceDetailPage({ params }: Props) {
   const service = services.find((s) => s.slug === slug);
 
   if (!service) {
+    const v2Service = getServiceBySlug(slug);
+    const candidate = v2Service ? getPageCandidateByPath(`/services/${v2Service.slug}`) : null;
+    if (v2Service && candidate && isCandidateAccessibleV2(candidate)) {
+      return <V2ServicePageView candidate={candidate} service={v2Service} />;
+    }
     notFound();
   }
+
+  const resolvedContact = resolveContactForRouteV2(`/services/${service.slug}`);
+  const useV2H01Adapter = service.slug === 'window-caulking' && (PHASE1_PUBLICATION_ENABLED_V2 || isLocalQaModeEnabledV2());
+  const h01Slot = useV2H01Adapter ? getHeroSlotByIdV2('H01') : null;
 
   // 주요 활동 지역 추출 (샘플)
   const activeRegions = [
@@ -58,7 +107,7 @@ export default async function ServiceDetailPage({ params }: Props) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      <Header resolvedContact={resolvedContact} />
       
       <main className="flex-grow bg-white">
         {/* Breadcrumbs Section */}
@@ -82,22 +131,59 @@ export default async function ServiceDetailPage({ params }: Props) {
                 <p className="text-xl md:text-2xl text-gray-500 mb-12 leading-relaxed font-medium break-keep">
                   {service.description}
                 </p>
-                <div className="flex flex-wrap gap-4">
-                  <a href="#contact" className="px-10 py-5 bg-blue-600 text-white text-xl font-bold rounded-2xl shadow-blue-200 shadow-xl hover:shadow-2xl hover:bg-blue-700 transition-all text-center">
-                    실시간 무료 견적 신청
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href={resolvedContact.phoneHref}
+                    aria-label={`전화 상담 (${resolvedContact.phone})`}
+                    data-track-category="conversion"
+                    data-track-action="call_click"
+                    data-track-label={`service_hero_${service.slug}`}
+                    data-contact-profile={resolvedContact.contactProfileId}
+                    className="px-7 py-4 bg-blue-600 text-white text-lg font-bold rounded-2xl shadow-blue-200 shadow-xl hover:shadow-2xl hover:bg-blue-700 transition-all text-center whitespace-nowrap"
+                  >
+                    📞 전화 상담 · {resolvedContact.phone}
+                  </a>
+                  <a
+                    href={resolvedContact.kakaoChannelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="카카오톡 상담 바로가기"
+                    data-track-category="conversion"
+                    data-track-action="kakao_click"
+                    data-track-label={`service_hero_${service.slug}`}
+                    data-contact-profile={resolvedContact.contactProfileId}
+                    className="px-7 py-4 bg-[#F7E600] text-gray-900 text-lg font-bold rounded-2xl shadow-xl hover:bg-[#e6d500] transition-all text-center whitespace-nowrap"
+                  >
+                    💬 카카오톡 상담
                   </a>
                 </div>
               </div>
-              <div className="relative aspect-video rounded-[40px] overflow-hidden shadow-3xl border-8 border-white transform rotate-1">
-                <img 
-                  src={service.heroImage} 
-                  alt={
-                    service.title.includes('방수') || service.title.includes('도색')
-                      ? `${service.title} 누수 보수 및 방수 시공 이미지`
-                      : `${service.title} 정밀 점검 및 창틀코킹 시공 이미지`
-                  } 
-                  className="w-full h-full object-cover"
-                />
+              <div
+                className="relative rounded-[40px] overflow-hidden shadow-3xl border-8 border-white transform rotate-1"
+                style={{ aspectRatio: h01Slot ? '16 / 10' : '16 / 9' }}
+              >
+                {h01Slot && h01Slot.approvedPublicPath ? (
+                  <Image
+                    src={h01Slot.approvedPublicPath}
+                    alt={h01Slot.alt}
+                    fill
+                    priority
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    style={{ objectPosition: h01Slot.heroObjectPosition }}
+                    className="object-cover"
+                  />
+                ) : (
+                  <img 
+                    src={service.heroImage} 
+                    alt={
+                      service.title.includes('방수') || service.title.includes('도색')
+                        ? `${service.title} 누수 보수 및 방수 시공 이미지`
+                        : `${service.title} 정밀 점검 및 창틀코킹 시공 이미지`
+                    } 
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -161,7 +247,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         </section>
       </main>
 
-      <Footer />
+      <Footer resolvedContact={resolvedContact} />
     </div>
   );
 }

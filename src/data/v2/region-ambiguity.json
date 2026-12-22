@@ -1,0 +1,243 @@
+[
+  {
+    "legacyRegionName": "갈현동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-eunpyeonggu-galhyeondong",
+      "gyeonggi-gwacheon-galhyeondong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:은평구 1건만 URL 생성 (갈현동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '갈현동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 은평구 갈현동 | 경기도 과천시 갈현동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "신사동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-eunpyeonggu-sinsadong",
+      "seoul-gwanakgu-sinsadong",
+      "seoul-gangnamgu-sinsadong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:은평구 1건만 URL 생성 (신사동)",
+    "ambiguityReason": "서로 다른 3개 행정구역에 동일 지명 '신사동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 은평구 신사동 | 서울특별시 관악구 신사동 | 서울특별시 강남구 신사동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "중앙동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-gwanakgu-jungangdong",
+      "gyeonggi-gwacheon-jungangdong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:관악구 1건만 URL 생성 (중앙동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '중앙동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 관악구 중앙동 | 경기도 과천시 중앙동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "조원동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-gwanakgu-jowondong",
+      "gyeonggi-suwon-jangangu-jowondong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:관악구 1건만 URL 생성 (조원동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '조원동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 관악구 조원동 | 경기도 수원시 장안구 조원동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "삼성동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-gwanakgu-samseongdong",
+      "seoul-gangnamgu-samseongdong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:관악구 1건만 URL 생성 (삼성동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '삼성동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 관악구 삼성동 | 서울특별시 강남구 삼성동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "도림동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-yeongdeungpogu-dorimdong",
+      "incheon-namdonggu-dorimdong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:영등포구 1건만 URL 생성 (도림동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '도림동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 영등포구 도림동 | 인천광역시 남동구 도림동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "장지동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-songpagu-jangjidong",
+      "gyeonggi-suwon-gwonseongu-jangjidong",
+      "gyeonggi-gwangju-jangjidong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:송파구 1건만 URL 생성 (장지동)",
+    "ambiguityReason": "서로 다른 3개 행정구역에 동일 지명 '장지동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 송파구 장지동 | 경기도 수원시 권선구 장지동 | 경기도 광주시 장지동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "위례동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-songpagu-wiryedong",
+      "gyeonggi-hanam-wiryedong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:송파구 1건만 URL 생성 (위례동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '위례동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 송파구 위례동 | 경기도 하남시 위례동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "군자동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-gwangjingu-gunjadong",
+      "gyeonggi-siheung-gunjadong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:광진구 1건만 URL 생성 (군자동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '군자동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 광진구 군자동 | 경기도 시흥시 군자동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "장안동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "seoul-dongdaemungu-jangandong",
+      "gyeonggi-suwon-paldalgu-jangandong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 SEOUL_DATA:동대문구 1건만 URL 생성 (장안동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '장안동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "서울특별시 동대문구 장안동 | 경기도 수원시 팔달구 장안동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "중동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "gyeonggi-bucheon-wonmigu-jungdong",
+      "gyeonggi-suwon-paldalgu-jungdong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 NEW_REGIONS_DATA:부천 1건만 URL 생성 (중동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '중동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "경기도 부천시 원미구 중동 | 경기도 수원시 팔달구 중동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "신흥동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "gyeonggi-bucheon-ojeonggu-sinheungdong",
+      "gyeonggi-seongnam-sujeonggu-sinheungdong",
+      "incheon-jemulpogu-sinheungdong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 NEW_REGIONS_DATA:부천 1건만 URL 생성 (신흥동)",
+    "ambiguityReason": "서로 다른 3개 행정구역에 동일 지명 '신흥동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "경기도 부천시 오정구 신흥동 | 경기도 성남시 수정구 신흥동 | 인천광역시 제물포구 신흥동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "정자동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "gyeonggi-seongnam-bundanggu-jeongjadong",
+      "gyeonggi-suwon-jangangu-jeongjadong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 NEW_REGIONS_DATA:성남 1건만 URL 생성 (정자동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '정자동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "경기도 성남시 분당구 정자동 | 경기도 수원시 장안구 정자동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "풍산동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "gyeonggi-hanam-pungsandong",
+      "gyeonggi-goyang-ilsandonggu-pungsandong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 NEW_REGIONS_DATA:하남 1건만 URL 생성 (풍산동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '풍산동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "경기도 하남시 풍산동 | 경기도 고양시 일산동구 풍산동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "마전동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "incheon-geomdangu-majeondong",
+      "gyeonggi-yangju-majeondong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 EXPANSION_REGIONS_DATA:검단구 1건만 URL 생성 (마전동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '마전동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "인천광역시 검단구 마전동 | 경기도 양주시 마전동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "매산동",
+    "ambiguityCategory": "HOMONYMOUS_DONG",
+    "candidateRegionIds": [
+      "gyeonggi-suwon-paldalgu-maesandong",
+      "gyeonggi-gwangju-maesandong"
+    ],
+    "existingResolverResult": "sitemap.ts 최초 출현 기준 EXPANSION_REGIONS_DATA:팔달구 1건만 URL 생성 (매산동)",
+    "ambiguityReason": "서로 다른 2개 행정구역에 동일 지명 '매산동' 존재 — 단독 쿼리 문자열로는 대상 행정구역 특정 불가",
+    "resolutionEvidence": "경기도 수원시 팔달구 매산동 | 경기도 광주시 매산동",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "인천 중구",
+    "ambiguityCategory": "INCHEON_REORG_1_TO_N",
+    "candidateRegionIds": [
+      "incheon-jemulpogu",
+      "incheon-yeongjonggu"
+    ],
+    "existingResolverResult": "EXPANSION_REGIONS_DATA:인천 중구 단독 구 URL 생성",
+    "ambiguityReason": "2026-07-01 인천 행정체제 개편으로 구 중구가 제물포구(내륙)+영종구(도서)로 1:2 분리됨",
+    "resolutionEvidence": "인천광역시 제물포구·영종구 및 검단구 설치 등에 관한 법률 (2026-07-01 시행)",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "인천 서구",
+    "ambiguityCategory": "INCHEON_REORG_1_TO_N",
+    "candidateRegionIds": [
+      "incheon-seohaegu",
+      "incheon-geomdangu"
+    ],
+    "existingResolverResult": "EXPANSION_REGIONS_DATA:인천 서구 단독 구 URL 생성",
+    "ambiguityReason": "2026-07-01 인천 행정체제 개편으로 구 서구가 서해구(아라뱃길 남부)+검단구(북부)로 1:2 분리됨",
+    "resolutionEvidence": "인천광역시 제물포구·영종구 및 검단구 설치 등에 관한 법률 (2026-07-01 시행)",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "팔달로",
+    "ambiguityCategory": "NON_STANDARD_NAME",
+    "candidateRegionIds": [
+      "gyeonggi-suwon-paldalgu-haenggungdong"
+    ],
+    "existingResolverResult": "EXPANSION_REGIONS_DATA:팔달구 하위 팔달로 URL 생성",
+    "ambiguityReason": "공식 법정동은 팔달로1가·2가·3가이며 관할 행정동은 행궁동. 단독 문자열 팔달로는 비표준",
+    "resolutionEvidence": "수원시 팔달구 공식 법정동·행정동 현황",
+    "reviewStatus": "REVIEW_REQUIRED"
+  },
+  {
+    "legacyRegionName": "인천",
+    "ambiguityCategory": "SIDO_ONLY",
+    "candidateRegionIds": [
+      "incheon"
+    ],
+    "existingResolverResult": "EXPANSION_REGIONS_DATA:인천 광역시 단독 쿼리 URL 10건 생성",
+    "ambiguityReason": "인천 광역권 전체 검색 의도 — 특정 자치구로 임의 매핑 금지. 광역 서비스 페이지(DEFER) 또는 /areas/incheon 허브 연계 여부 검토 필요",
+    "resolutionEvidence": "STEP 05A §05-C 광역권 검토 큐 보완 (기존 URL 10건 REVIEW 상태)",
+    "reviewStatus": "REVIEW_REQUIRED"
+  }
+]

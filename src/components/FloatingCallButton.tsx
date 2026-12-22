@@ -1,29 +1,23 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { NEW_REGIONS_DATA, EXPANSION_REGIONS_DATA } from '@/data/sitemapKeywords';
+import React from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { resolveContactInfo } from '@/data/contactProfiles';
 
 export default function FloatingCallButton() {
-  const [phoneNumber, setPhoneNumber] = useState("010-7774-5823");
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const k = params.get("k");
-      const resolved = resolveContactInfo(window.location.pathname, k);
-      setPhoneNumber(resolved.phone);
-    }
-  }, []);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const resolved = resolveContactInfo(pathname, searchParams.get("k"));
 
   return (
     <a 
-      href={`tel:${phoneNumber}`}
-      className="fixed bottom-6 right-6 z-[60] flex items-center justify-center w-16 h-16 bg-blue-600 text-white rounded-full shadow-2xl hover:bg-blue-700 transition-all transform hover:scale-110 active:scale-95 group md:w-auto md:px-6 md:rounded-2xl"
-      aria-label="전화 상담하기"
+      href={resolved.phoneHref}
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-[60] flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-blue-600 text-white rounded-full shadow-2xl hover:bg-blue-700 transition-all transform hover:scale-110 active:scale-95 group md:w-auto md:px-6 md:rounded-2xl"
+      aria-label={`전화 상담하기 (${resolved.phone})`}
       data-track-category="conversion"
       data-track-action="call_click"
       data-track-label="floating_button"
+      data-contact-profile={resolved.contactProfileId}
     >
       <div className="flex items-center gap-2">
         <span className="text-2xl animate-bounce group-hover:animate-none">📞</span>

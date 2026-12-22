@@ -17,6 +17,8 @@ import LocalPortfolio from "@/components/sections/LocalPortfolio";
 import { getDynamicHomeData, getHash, isNewExpansionArea } from "@/lib/dynamicHome";
 import { parseKeyword } from "@/lib/keywordParser";
 import { WATERPROOF_SERVICES, NEW_REGIONS_DATA, EXPANSION_REGIONS_DATA } from "@/data/sitemapKeywords";
+import { resolveContactForRouteV2 } from "@/lib/v2/contact-resolver";
+import V2ServiceCardsSection from "@/components/v2/V2ServiceCardsSection";
 
 type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -43,7 +45,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const decoded = decodeURIComponent(k);
   const parts = decoded.split('-');
   const rawService = parts[parts.length - 1] || '창틀코킹';
-  const isWaterproof = WATERPROOF_SERVICES.includes(rawService);
+  const isWaterproof = WATERPROOF_SERVICES.includes(rawService) || rawService === '외벽보수';
   const ogImage = isWaterproof ? "/waterproof-thumbnail.jpg" : undefined;
 
   return getMetadata({
@@ -66,7 +68,7 @@ export default async function Home({ searchParams }: Props) {
     const parts = decoded.split('-');
     const service = parts[parts.length - 1] || '';
     const region = parts.slice(0, parts.length - 1).join(' ') || '서울';
-    isWaterproof = WATERPROOF_SERVICES.includes(service);
+    isWaterproof = WATERPROOF_SERVICES.includes(service) || service === '외벽보수';
     
     // Check if new expansion region
     isNewExpansion = isNewExpansionArea(region);
@@ -175,13 +177,14 @@ export default async function Home({ searchParams }: Props) {
 
   // 대표 시공 사례 (대표 3개 선정)
   const representativePortfolio = portfolioCases.slice(0, 3);
+  const resolvedContact = resolveContactForRouteV2("/", k);
 
   return (
     <div className="flex min-h-screen flex-col font-sans antialiased overflow-x-hidden">
       {/* FAQ 구조화 데이터 자동 주입 (SEO) */}
       <FAQSchema faqs={faqList} />
 
-      <Header isWaterproof={isWaterproof} isIncheonCaulking={isIncheonCaulking} isNewExpansion={isNewExpansion} />
+      <Header resolvedContact={resolvedContact} isWaterproof={isWaterproof} isIncheonCaulking={isIncheonCaulking} isNewExpansion={isNewExpansion} />
 
       <main className="flex-grow bg-white">
         {/* 히어로 섹션 (필수) */}
@@ -197,6 +200,9 @@ export default async function Home({ searchParams }: Props) {
           ]}
           imageSrc={isWaterproof ? "/waterproof-thumbnail.jpg" : "/hero-caulking.jpg"}
         />
+
+        {/* 신규 V2 대표 서비스 6개 이미지형 카드 (QA 모드 한정 노출, 운영 모드 0건) */}
+        {!k && <V2ServiceCardsSection />}
 
         {/* 문제 상황 및 분석 (서비스 안내 앵커 상단) */}
         <div id="services">
@@ -249,7 +255,7 @@ export default async function Home({ searchParams }: Props) {
               </p>
 
               <div className="bg-transparent mt-8">
-                <ContactCTA isWaterproof={isWaterproof} isIncheonCaulking={isIncheonCaulking} isNewExpansion={isNewExpansion} />
+                <ContactCTA resolvedContact={resolvedContact} isWaterproof={isWaterproof} isIncheonCaulking={isIncheonCaulking} isNewExpansion={isNewExpansion} />
               </div>
             </div>
           </div>
@@ -257,7 +263,7 @@ export default async function Home({ searchParams }: Props) {
       </main>
 
 
-      <Footer dynamicKeyword={analysisDynamicKeyword} isWaterproof={isWaterproof} isMainPage={!k} isIncheonCaulking={isIncheonCaulking} isNewExpansion={isNewExpansion} footerDesc={k && dynamicHomeData ? dynamicHomeData.footerDesc : undefined} />
+      <Footer resolvedContact={resolvedContact} dynamicKeyword={analysisDynamicKeyword} isWaterproof={isWaterproof} isMainPage={!k} isIncheonCaulking={isIncheonCaulking} isNewExpansion={isNewExpansion} footerDesc={k && dynamicHomeData ? dynamicHomeData.footerDesc : undefined} />
     </div>
   );
 }

@@ -151,9 +151,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           />
         </noscript>
         {/* End Google Tag Manager (noscript) */}
-        <React.Suspense fallback={null}>
-          {children}
-        </React.Suspense>
+        {children}
         <React.Suspense fallback={null}>
           <FloatingCallButton />
         </React.Suspense>
