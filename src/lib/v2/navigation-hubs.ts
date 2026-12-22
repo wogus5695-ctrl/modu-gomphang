@@ -17,8 +17,8 @@ import { buildAreaHubPathV2, buildRegionalServicePathV2, buildServicePathV2 } fr
 import { evaluateV2IndexingGate, isLocalQaModeEnabledV2 } from './indexing-engine';
 import {
   ALL_APPROVED_PAGE_IDS_V2,
+  ALL_REGIONAL_APPROVED_PAGE_IDS_V2,
   PHASE1_PUBLICATION_ENABLED_V2,
-  STEP10C_S01_APPROVED_PAGE_IDS_V2,
   isApprovedPublishedPageIdV2,
 } from '@/data/v2/publication.registry';
 import type { V2BreadcrumbItem } from './schema-engine';
@@ -100,7 +100,7 @@ export function isCandidateAccessibleV2(candidate: PageCandidateRecord | null | 
       publicationEnabled: PHASE1_PUBLICATION_ENABLED_V2,
       isPreviewEnv: false,
       approvedPageIds: ALL_APPROVED_PAGE_IDS_V2,
-      contentCompletedPageIds: STEP10C_S01_APPROVED_PAGE_IDS_V2,
+      contentCompletedPageIds: ALL_REGIONAL_APPROVED_PAGE_IDS_V2,
     });
     return gate.isV2PublishEligible;
   }
