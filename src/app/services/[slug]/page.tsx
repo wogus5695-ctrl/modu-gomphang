@@ -16,6 +16,7 @@ import { PHASE1_APPROVED_PAGE_IDS_V2, PHASE1_PUBLICATION_ENABLED_V2 } from "@/da
 import { getHeroSlotByIdV2 } from "@/lib/v2/hero-slots";
 import { resolveContactForRouteV2 } from "@/lib/v2/contact-resolver";
 import V2ServicePageView from "@/components/v2/V2ServicePageView";
+import GlobalPortfolioSection from "@/components/sections/GlobalPortfolioSection";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -212,6 +213,9 @@ export default async function ServiceDetailPage({ params }: Props) {
             )}
           </div>
         </section>
+
+        {/* Global Unified Representative Portfolio (UI-FIX-01: identical to main homepage) */}
+        <GlobalPortfolioSection />
 
         {/* Internal Linking: Regional Services */}
         <section className="py-24 bg-white border-b border-gray-100">

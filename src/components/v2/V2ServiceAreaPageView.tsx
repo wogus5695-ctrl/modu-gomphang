@@ -12,7 +12,7 @@ import ContactCTA from '@/components/ContactCTA';
 import LocalProcess from '@/components/sections/LocalProcess';
 import LocalCosts from '@/components/sections/LocalCosts';
 import LocalFAQ from '@/components/sections/LocalFAQ';
-import LocalPortfolio from '@/components/sections/LocalPortfolio';
+import GlobalPortfolioSection from '@/components/sections/GlobalPortfolioSection';
 import V2ServiceHero from '@/components/v2/V2ServiceHero';
 import V2RegionalManuscriptSlot from '@/components/v2/V2RegionalManuscriptSlot';
 import { getRegionById, resolveContactForCandidate } from '@/lib/v2/resolver';
@@ -25,10 +25,7 @@ import {
   getDisambiguatedRegionLabelV2,
   getServiceLinksForRegionV2,
 } from '@/lib/v2/navigation-hubs';
-import {
-  getMatchedPortfolioForServiceV2,
-  getServiceContentSpecV2,
-} from '@/lib/v2/content-adapter';
+import { getServiceContentSpecV2 } from '@/lib/v2/content-adapter';
 import { getRegionalManuscriptByPageIdV2 } from '@/data/v2/regional-manuscripts.registry';
 
 interface V2ServiceAreaPageViewProps {
@@ -44,7 +41,6 @@ export default function V2ServiceAreaPageView({
 }: V2ServiceAreaPageViewProps) {
   const contact = resolveContactForCandidate(candidate);
   const spec = getServiceContentSpecV2(service.serviceId);
-  const matchedPortfolio = getMatchedPortfolioForServiceV2(service);
   const breadcrumbs = getBreadcrumbsForCandidateV2(candidate);
   const manuscript = getRegionalManuscriptByPageIdV2(candidate.pageId);
   const isQaMode = isLocalQaModeEnabledV2();
@@ -166,15 +162,7 @@ export default function V2ServiceAreaPageView({
           faqs={[...spec.faqs]}
         />
 
-        {matchedPortfolio.length > 0 && (
-          <div id="cases">
-            <LocalPortfolio
-              title={`${service.displayName} 관련 시공 사례`}
-              portfolio={[...matchedPortfolio]}
-              isWaterproof={spec.isWaterproofStyle}
-            />
-          </div>
-        )}
+        <GlobalPortfolioSection />
 
         {/* Hierarchical Internal Links */}
         <section className="py-14 bg-gray-50 border-y border-gray-100">

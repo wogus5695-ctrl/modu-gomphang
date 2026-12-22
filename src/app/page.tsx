@@ -5,7 +5,6 @@ import ContactCTA from "@/components/ContactCTA";
 import FAQSchema from "@/components/FAQSchema";
 import { getMetadata } from "@/lib/seo";
 import { BRAND_HUB_CONTENT } from "@/data/brandHub";
-import { portfolioCases, waterproofPortfolioCases } from "@/data/portfolio";
 
 // Modular Section Components (Same as Location Pages)
 import LocalHero from "@/components/sections/LocalHero";
@@ -13,7 +12,7 @@ import LocalAnalysis from "@/components/sections/LocalAnalysis";
 import LocalProcess from "@/components/sections/LocalProcess";
 import LocalCosts from "@/components/sections/LocalCosts";
 import LocalFAQ from "@/components/sections/LocalFAQ";
-import LocalPortfolio from "@/components/sections/LocalPortfolio";
+import GlobalPortfolioSection from "@/components/sections/GlobalPortfolioSection";
 import { getDynamicHomeData, getHash, isNewExpansionArea } from "@/lib/dynamicHome";
 import { parseKeyword } from "@/lib/keywordParser";
 import { WATERPROOF_SERVICES, NEW_REGIONS_DATA, EXPANSION_REGIONS_DATA } from "@/data/sitemapKeywords";
@@ -123,8 +122,7 @@ export default async function Home({ searchParams }: Props) {
   
   let faqTitle = "자주 묻는 질문";
   let faqList = BRAND_HUB_CONTENT.faqs;
-  
-  let portfolioTitle = "대표 시공 사례";
+
   let ctaHeader = BRAND_HUB_CONTENT.ctaHeader;
   let analysisDynamicKeyword = "";
   let dynamicHomeData: any = null;
@@ -158,9 +156,6 @@ export default async function Home({ searchParams }: Props) {
     faqTitle = dynamicHomeData.faqTitle;
     faqList = dynamicHomeData.faqs;
 
-    // 6번. 포트폴리오 제목
-    portfolioTitle = dynamicHomeData.portfolioTitle;
-
     // 7번. CTA 문구
     ctaHeader = dynamicHomeData.ctaHeader;
 
@@ -175,8 +170,6 @@ export default async function Home({ searchParams }: Props) {
     ctaSummaryText = "시공 가능 여부와 대략적인 범위를 전화로 먼저 확인해 보세요.";
   }
 
-  // 대표 시공 사례 (대표 3개 선정)
-  const representativePortfolio = portfolioCases.slice(0, 3);
   const resolvedContact = resolveContactForRouteV2("/", k);
 
   return (
@@ -231,14 +224,8 @@ export default async function Home({ searchParams }: Props) {
           faqs={faqList}
         />
 
-        {/* 시공 사례 */}
-        <div id="cases">
-          <LocalPortfolio
-            title={portfolioTitle}
-            portfolio={isWaterproof ? waterproofPortfolioCases : representativePortfolio}
-            isWaterproof={isWaterproof}
-          />
-        </div>
+        {/* 대표 시공 사례 (메인 기준 공통 3건 Before/After 슬라이더) */}
+        <GlobalPortfolioSection />
 
         {/* 문의 CTA 섹션 (지역 페이지와 구조 통일) */}
         <section id="contact" className="py-24 bg-white">

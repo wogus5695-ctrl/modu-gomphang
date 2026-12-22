@@ -8,7 +8,7 @@ import ContactCTA from '@/components/ContactCTA';
 import LocalProcess from '@/components/sections/LocalProcess';
 import LocalCosts from '@/components/sections/LocalCosts';
 import LocalFAQ from '@/components/sections/LocalFAQ';
-import LocalPortfolio from '@/components/sections/LocalPortfolio';
+import GlobalPortfolioSection from '@/components/sections/GlobalPortfolioSection';
 import V2ServiceHero from '@/components/v2/V2ServiceHero';
 import { resolveContactForCandidate } from '@/lib/v2/resolver';
 import { buildJsonLdForCandidateV2 } from '@/lib/v2/schema-engine';
@@ -19,7 +19,7 @@ import {
   getProvincesV2,
   getRelatedServiceLinksV2,
 } from '@/lib/v2/navigation-hubs';
-import { getMatchedPortfolioForServiceV2, getServiceContentSpecV2 } from '@/lib/v2/content-adapter';
+import { getServiceContentSpecV2 } from '@/lib/v2/content-adapter';
 
 interface V2ServicePageViewProps {
   readonly candidate: PageCandidateRecord;
@@ -29,7 +29,6 @@ interface V2ServicePageViewProps {
 export default function V2ServicePageView({ candidate, service }: V2ServicePageViewProps) {
   const contact = resolveContactForCandidate(candidate);
   const spec = getServiceContentSpecV2(service.serviceId);
-  const matchedPortfolio = getMatchedPortfolioForServiceV2(service);
   const breadcrumbs = getBreadcrumbsForCandidateV2(candidate);
   const provinces = getProvincesV2();
   const relatedServices = getRelatedServiceLinksV2(service);
@@ -125,16 +124,8 @@ export default function V2ServicePageView({ candidate, service }: V2ServicePageV
           faqs={[...spec.faqs]}
         />
 
-        {/* Matched Existing Portfolio (S06 has [] -> never borrows other service cases) */}
-        {matchedPortfolio.length > 0 && (
-          <div id="cases">
-            <LocalPortfolio
-              title={`${service.displayName} 관련 시공 사례`}
-              portfolio={[...matchedPortfolio]}
-              isWaterproof={spec.isWaterproofStyle}
-            />
-          </div>
-        )}
+        {/* Global Unified Representative Portfolio (UI-FIX-01: identical to main homepage) */}
+        <GlobalPortfolioSection />
 
         {/* Regional Navigation (Crawlable HTML href links; S05 roof-waterproofing has 0 regional links) */}
         <section className="py-16 bg-gray-50 border-y border-gray-100">

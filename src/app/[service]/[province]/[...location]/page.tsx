@@ -21,6 +21,7 @@ import LocalProcess from "@/components/sections/LocalProcess";
 import LocalCosts from "@/components/sections/LocalCosts";
 import LocalFAQ from "@/components/sections/LocalFAQ";
 import LocalPortfolio from "@/components/sections/LocalPortfolio";
+import GlobalPortfolioSection from "@/components/sections/GlobalPortfolioSection";
 import LocalNearbyLinks from "@/components/sections/LocalNearbyLinks";
 
 type Props = {
@@ -106,9 +107,6 @@ export default async function LocationServicePage({ params }: Props) {
 
   // 관련 포트폴리오 필터링 (동적 조건부)
   const relatedPortfolio = portfolioCases.filter(p => local?.relatedPortfolioIds.includes(p.id));
-
-  // 공통 대표 시공 사례 (메인페이지 노출분 3개 고정)
-  const representativePortfolio = portfolioCases.slice(0, 3);
 
   // Breadcrumbs items 생성
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -209,11 +207,8 @@ export default async function LocationServicePage({ params }: Props) {
         )}
 
         {/* 공통 대표 시공 사례 (항상 노출, 메인페이지와 동일) */}
-        <section id="cases" className="scroll-mt-20">
-          <LocalPortfolio 
-            title="대표 시공 사례"
-            portfolio={representativePortfolio} 
-          />
+        <div className="scroll-mt-20">
+          <GlobalPortfolioSection />
           {/* 내부링크 보강 2: 포트폴리오 랜딩 연결 */}
           <div className="max-w-7xl mx-auto px-4 text-center pb-20 mt-[-4rem] relative z-10">
             <Link href="/portfolio" className="inline-flex items-center justify-center gap-2 text-gray-500 hover:text-blue-600 font-bold text-[15px] transition-all border border-gray-200 hover:border-blue-200 bg-white hover:bg-blue-50 px-7 py-3.5 rounded-full shadow-sm hover:shadow-md">
@@ -223,7 +218,7 @@ export default async function LocationServicePage({ params }: Props) {
               </svg>
             </Link>
           </div>
-        </section>
+        </div>
 
         {/* 관련 사례 (조건부) */}
         {relatedPortfolio.length > 0 && (
