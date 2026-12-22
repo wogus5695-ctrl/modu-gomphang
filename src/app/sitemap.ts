@@ -3,6 +3,10 @@ import { portfolioCases } from '@/data/portfolio';
 import { services } from '@/data/services';
 import { SEOUL_DATA, NEW_REGIONS_DATA, EXPANSION_REGIONS_DATA, SERVICES, WATERPROOF_SERVICES } from '@/data/sitemapKeywords';
 import { ALL_APPROVED_CANONICAL_PATHS_V2, PHASE1_PUBLICATION_ENABLED_V2 } from '@/data/v2/publication.registry';
+import {
+  STEP10D2_S01_ACTIVE_LEGACY_URLS_V2,
+  STEP10D2_S01_ACTIVE_REDIRECTS_ENABLED_V2,
+} from '@/data/v2/s01-active-redirects.registry';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://sinbiroo.co.kr';
@@ -124,12 +128,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const legacyEntries: MetadataRoute.Sitemap = [
+  const legacyEntriesAll: MetadataRoute.Sitemap = [
     ...staticUrls,
     ...serviceUrls,
     ...portfolioUrls,
     ...regionalUrls,
   ];
+
+  // STEP 10D-2: Exclude legacy URLs that are actively 301-redirected to new V2 canonical URLs
+  const legacyEntries: MetadataRoute.Sitemap = STEP10D2_S01_ACTIVE_REDIRECTS_ENABLED_V2
+    ? legacyEntriesAll.filter((item) => !STEP10D2_S01_ACTIVE_LEGACY_URLS_V2.has(item.url))
+    : legacyEntriesAll;
 
   if (!PHASE1_PUBLICATION_ENABLED_V2) {
     return legacyEntries;
