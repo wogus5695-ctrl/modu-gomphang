@@ -15,7 +15,12 @@ import {
 } from './resolver';
 import { buildAreaHubPathV2, buildRegionalServicePathV2, buildServicePathV2 } from './url-engine';
 import { evaluateV2IndexingGate, isLocalQaModeEnabledV2 } from './indexing-engine';
-import { PHASE1_APPROVED_PAGE_IDS_V2, PHASE1_PUBLICATION_ENABLED_V2, isPhase1ApprovedPageIdV2 } from '@/data/v2/publication.registry';
+import {
+  ALL_APPROVED_PAGE_IDS_V2,
+  PHASE1_PUBLICATION_ENABLED_V2,
+  STEP10C_S01_APPROVED_PAGE_IDS_V2,
+  isApprovedPublishedPageIdV2,
+} from '@/data/v2/publication.registry';
 import type { V2BreadcrumbItem } from './schema-engine';
 
 /**
@@ -50,6 +55,17 @@ for (const code of PROVINCE_ORDER) {
   DISTRICTS_BY_PROVINCE.set(code, []);
 }
 
+const PARENT_CLASSIFICATION_TO_CITY_ID: Readonly<Record<string, string>> = {
+  'gyeonggi-bucheon-wonmigu': 'gyeonggi-bucheon',
+  'gyeonggi-bucheon-sosagu': 'gyeonggi-bucheon',
+  'gyeonggi-bucheon-ojeonggu': 'gyeonggi-bucheon',
+  'gyeonggi-anyang-manangu': 'gyeonggi-anyang',
+  'gyeonggi-anyang-dongangu': 'gyeonggi-anyang',
+  'gyeonggi-seongnam-sujeonggu': 'gyeonggi-seongnam',
+  'gyeonggi-seongnam-jungwongu': 'gyeonggi-seongnam',
+  'gyeonggi-seongnam-bundanggu': 'gyeonggi-seongnam',
+};
+
 for (const r of REGION_MASTER_V2) {
   if (r.documentTargetClass !== 'INDEPENDENT_CANDIDATE') continue;
   if (r.level === 'SIGUGUN') {
@@ -58,6 +74,13 @@ for (const r of REGION_MASTER_V2) {
     const list = DONGS_BY_DISTRICT.get(r.districtId) ?? [];
     list.push(r);
     DONGS_BY_DISTRICT.set(r.districtId, list);
+    // Attach general-gu dongs (whose parent gu is PARENT_CLASSIFICATION) under their parent city hub/district too
+    const parentCityId = PARENT_CLASSIFICATION_TO_CITY_ID[r.districtId];
+    if (parentCityId) {
+      const cityList = DONGS_BY_DISTRICT.get(parentCityId) ?? [];
+      cityList.push(r);
+      DONGS_BY_DISTRICT.set(parentCityId, cityList);
+    }
   }
 }
 
@@ -72,11 +95,12 @@ export function isCandidateAccessibleV2(candidate: PageCandidateRecord | null | 
   if (!candidate) return false;
   if (isLocalQaModeEnabledV2()) return true;
   if (candidate.existingLiveStatus === 'LIVE_PROTECTED') return true;
-  if (isPhase1ApprovedPageIdV2(candidate.pageId)) {
+  if (isApprovedPublishedPageIdV2(candidate.pageId)) {
     const gate = evaluateV2IndexingGate(candidate, {
       publicationEnabled: PHASE1_PUBLICATION_ENABLED_V2,
       isPreviewEnv: false,
-      approvedPageIds: PHASE1_APPROVED_PAGE_IDS_V2,
+      approvedPageIds: ALL_APPROVED_PAGE_IDS_V2,
+      contentCompletedPageIds: STEP10C_S01_APPROVED_PAGE_IDS_V2,
     });
     return gate.isV2PublishEligible;
   }
@@ -148,18 +172,33 @@ export function getDistrictLinksForServiceV2(
 
   for (const dist of districts) {
     const cov = getServiceCoverage(service.serviceId, dist.regionId);
-    if (!cov || cov.coverageStatus === 'NEW_EXPANSION_CANDIDATE' || cov.coverageStatus === 'UNVERIFIED_HOLD') {
-      continue;
+    const label = dist.fullName.replace(/^(서울특별시|경기도|인천광역시)\s+/, '');
+    if (cov && cov.coverageStatus !== 'NEW_EXPANSION_CANDIDATE' && cov.coverageStatus !== 'UNVERIFIED_HOLD') {
+      const href = buildRegionalServicePathV2(service.slug, dist.regionId);
+      const candidate = href ? getPageCandidateByPath(href) : null;
+      if (href && candidate && isCandidateAccessibleV2(candidate)) {
+        links.push({
+          label,
+          href,
+          badge: cov.coverageStatus === 'RESTORED_REGION_CANDIDATE' ? '복원 후보' : undefined,
+        });
+        continue;
+      }
     }
-    const href = buildRegionalServicePathV2(service.slug, dist.regionId);
-    if (!href) continue;
-    const candidate = getPageCandidateByPath(href);
-    if (!candidate || !isCandidateAccessibleV2(candidate)) continue;
-    links.push({
-      label: dist.fullName.replace(/^(서울특별시|경기도|인천광역시)\s+/, ''),
-      href,
-      badge: cov.coverageStatus === 'RESTORED_REGION_CANDIDATE' ? '복원 후보' : undefined,
-    });
+    // If district-level SERVICE_AREA is not published, check if child DONG pages ARE published
+    // (e.g. Gyeonggi general-gu districts) and link to the published Area Hub so 100% of dongs are reachable.
+    const childDongs = getChildDongLinksForServiceAreaV2(service.slug, dist);
+    if (childDongs.length > 0) {
+      const hubPath = buildAreaHubPathV2(provinceCode, dist.regionId);
+      const hubCand = hubPath ? getPageCandidateByPath(hubPath) : null;
+      if (hubPath && hubCand && isCandidateAccessibleV2(hubCand)) {
+        links.push({
+          label,
+          href: hubPath,
+          badge: `동별 ${childDongs.length}곳`,
+        });
+      }
+    }
   }
 
   return links;

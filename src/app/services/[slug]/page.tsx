@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { getMetadata } from "@/lib/seo";
 import { getPageCandidateByPath, getServiceBySlug } from "@/lib/v2/resolver";
 import { buildMetadataForCandidateV2 } from "@/lib/v2/meta-engine";
-import { isCandidateAccessibleV2 } from "@/lib/v2/navigation-hubs";
+import { getDistrictLinksForServiceV2, getProvincesV2, isCandidateAccessibleV2 } from "@/lib/v2/navigation-hubs";
 import { isLocalQaModeEnabledV2, isPreviewEnvironmentV2 } from "@/lib/v2/indexing-engine";
 import { PHASE1_APPROVED_PAGE_IDS_V2, PHASE1_PUBLICATION_ENABLED_V2 } from "@/data/v2/publication.registry";
 import { getHeroSlotByIdV2 } from "@/lib/v2/hero-slots";
@@ -215,21 +215,60 @@ export default async function ServiceDetailPage({ params }: Props) {
 
         {/* Internal Linking: Regional Services */}
         <section className="py-24 bg-white border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-6">지역별 전문 서비스 안내</h2>
-            <p className="text-gray-500 mb-16 text-lg font-medium">레인가드는 수도권 전 지역에서 동일한 품질의 프리미엄 서비스를 제공합니다.</p>
-            
-            <div className="flex flex-wrap justify-center gap-4">
-              {activeRegions.map((reg, i) => (
-                <Link 
-                  key={i} 
-                  href={`/${slug}/${reg.p}/${reg.c}`}
-                  className="px-8 py-5 bg-gray-50 hover:bg-blue-600 text-gray-700 hover:text-white rounded-2xl font-black transition-all border border-gray-100 hover:border-blue-600 hover:shadow-xl transform hover:-translate-y-1"
-                >
-                  {reg.n} {service.title} 전용 페이지 →
-                </Link>
-              ))}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4">지역별 전문 서비스 안내</h2>
+              <p className="text-gray-500 text-lg font-medium">
+                레인가드는 서울·경기·인천 전 지역에서 동일한 품질의 프리미엄 서비스를 제공합니다.
+              </p>
             </div>
+
+            {slug === 'window-caulking' ? (
+              <div className="space-y-8" data-service-regional-links="S01">
+                {getProvincesV2().map((prov) => {
+                  const distLinks = getDistrictLinksForServiceV2('window-caulking', prov.code);
+                  if (distLinks.length === 0) return null;
+                  return (
+                    <div key={prov.code} className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-black text-gray-900">
+                          {prov.name} 창틀코킹 시공지역 ({distLinks.length}곳)
+                        </h3>
+                        <Link
+                          href={prov.path}
+                          className="text-sm font-bold text-blue-600 hover:underline whitespace-nowrap"
+                        >
+                          {prov.shortName} 허브 →
+                        </Link>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {distLinks.map((lnk) => (
+                          <Link
+                            key={lnk.href}
+                            href={lnk.href}
+                            className="px-3.5 py-2 rounded-lg bg-white hover:bg-blue-600 text-gray-800 hover:text-white text-sm font-semibold border border-gray-200 hover:border-blue-600 transition-colors"
+                          >
+                            {lnk.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-center gap-4">
+                {activeRegions.map((reg, i) => (
+                  <Link
+                    key={i}
+                    href={`/${slug}/${reg.p}/${reg.c}`}
+                    className="px-8 py-5 bg-gray-50 hover:bg-blue-600 text-gray-700 hover:text-white rounded-2xl font-black transition-all border border-gray-100 hover:border-blue-600 hover:shadow-xl transform hover:-translate-y-1"
+                  >
+                    {reg.n} {service.title} 전용 페이지 →
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 

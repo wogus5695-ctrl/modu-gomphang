@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { resolveContactInfo } from "@/data/contactProfiles";
+import { SERVICE_REGISTRY_V2 } from "@/data/v2/services.registry";
 import type { ContactProfileV2 } from "@/lib/types/v2";
 
 interface FooterProps {
@@ -43,8 +44,8 @@ function FooterInner({
   return (
     <footer className="bg-white border-t border-gray-100 pt-16 pb-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 gap-12 items-start mb-12">
-          <div className="flex flex-col gap-4">
+        <div className="grid md:grid-cols-4 gap-10 items-start mb-12">
+          <div className="flex flex-col gap-4 md:col-span-1">
             <div className="flex items-center">
               <Image
                 src="/logo.png"
@@ -62,6 +63,51 @@ function FooterInner({
               )}
             </p>
           </div>
+
+          <nav aria-label="푸터 시공 서비스 안내" data-footer-nav="services" className="space-y-3">
+            <p className="text-gray-900 font-bold text-sm">주요 시공 서비스</p>
+            <ul className="grid grid-cols-2 md:grid-cols-1 gap-2 text-sm text-gray-600">
+              {SERVICE_REGISTRY_V2.filter((s) => s.active).map((svc) => (
+                <li key={svc.slug}>
+                  <Link href={`/services/${svc.slug}`} className="hover:text-blue-600 transition-colors">
+                    {svc.displayName}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="푸터 시공 지역 안내" data-footer-nav="areas" className="space-y-3">
+            <p className="text-gray-900 font-bold text-sm">시공 지역 안내</p>
+            <ul className="grid grid-cols-2 md:grid-cols-1 gap-2 text-sm text-gray-600">
+              <li>
+                <Link href="/areas" className="hover:text-blue-600 transition-colors">
+                  전체 시공 지역
+                </Link>
+              </li>
+              <li>
+                <Link href="/areas/seoul" className="hover:text-blue-600 transition-colors">
+                  서울특별시
+                </Link>
+              </li>
+              <li>
+                <Link href="/areas/gyeonggi" className="hover:text-blue-600 transition-colors">
+                  경기도
+                </Link>
+              </li>
+              <li>
+                <Link href="/areas/incheon" className="hover:text-blue-600 transition-colors">
+                  인천광역시
+                </Link>
+              </li>
+              <li>
+                <Link href="/portfolio" className="hover:text-blue-600 transition-colors">
+                  시공 사례
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
           <div className="space-y-4">
             <p className="text-gray-900 font-bold text-lg mb-4">고객센터</p>
             <div className="space-y-2">

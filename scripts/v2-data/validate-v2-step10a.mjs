@@ -54,7 +54,7 @@ const headerPreviewBlock = nextConfigSrc.includes("VERCEL_ENV === \"preview\"") 
 assertTest('S10A-T05', 'Preview search-engine blocking configured in robots.ts & next.config.ts', robotsPreviewBlock && headerPreviewBlock, `robots=${robotsPreviewBlock}, headers=${headerPreviewBlock}`);
 
 // T06: Sitemap appends Phase-1 URLs with deduplication
-const sitemapHasPhase1 = sitemapSrc.includes('PHASE1_APPROVED_CANONICAL_PATHS_V2') && sitemapSrc.includes('seenUrls');
+const sitemapHasPhase1 = (sitemapSrc.includes('PHASE1_APPROVED_CANONICAL_PATHS_V2') || sitemapSrc.includes('ALL_APPROVED_CANONICAL_PATHS_V2')) && sitemapSrc.includes('seenUrls');
 assertTest('S10A-T06', 'sitemap.ts appends deduplicated Phase-1 URLs while preserving legacy URLs', sitemapHasPhase1, `sitemapHasPhase1=${sitemapHasPhase1}`);
 
 // T07: Zero exceljs imports in src/
@@ -72,7 +72,7 @@ assertTest('S10A-T07', 'Zero exceljs imports in src/ (package.json diff not need
 
 // T08: Area Hub view filters inaccessible districts and provides 6-service fallback when regional pages unpublished
 const areaHubSrc = fs.readFileSync(path.join(WORKSPACE, 'src/components/v2/V2AreaHubView.tsx'), 'utf8');
-const areaHubSafe = areaHubSrc.includes('isCandidateAccessibleV2') && areaHubSrc.includes('fallbackServiceLinks');
+const areaHubSafe = areaHubSrc.includes('isCandidateAccessibleV2') && (areaHubSrc.includes('fallbackServiceLinks') || areaHubSrc.includes('supplementaryServiceLinks'));
 assertTest('S10A-T08', 'V2AreaHubView filters HOLD districts and provides live 6-service fallback', areaHubSafe, `areaHubSafe=${areaHubSafe}`);
 
 const passed = results.filter(r => r.pass).length;

@@ -3,6 +3,12 @@ import { notFound } from 'next/navigation';
 import { parseAndValidateV2Path } from '@/lib/v2/url-engine';
 import { getPageCandidateByPath, getRegionById, getServiceById } from '@/lib/v2/resolver';
 import { buildMetadataForCandidateV2 } from '@/lib/v2/meta-engine';
+import { isPreviewEnvironmentV2 } from '@/lib/v2/indexing-engine';
+import {
+  ALL_APPROVED_PAGE_IDS_V2,
+  PHASE1_PUBLICATION_ENABLED_V2,
+  STEP10C_S01_APPROVED_PAGE_IDS_V2,
+} from '@/data/v2/publication.registry';
 import { isCandidateAccessibleV2 } from '@/lib/v2/navigation-hubs';
 import V2ServiceAreaPageView from '@/components/v2/V2ServiceAreaPageView';
 
@@ -41,7 +47,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const meta = buildMetadataForCandidateV2(resolved.candidate, { isPreviewEnv: true });
+  const meta = buildMetadataForCandidateV2(resolved.candidate, {
+    isPreviewEnv: isPreviewEnvironmentV2(),
+    publicationEnabled: PHASE1_PUBLICATION_ENABLED_V2,
+    approvedPageIds: ALL_APPROVED_PAGE_IDS_V2,
+    contentCompletedPageIds: STEP10C_S01_APPROVED_PAGE_IDS_V2,
+  });
   if (!meta.valid) return { title: { absolute: '페이지를 찾을 수 없습니다 | 레인가드' }, robots: { index: false, follow: false } };
   return {
     title: { absolute: meta.title },

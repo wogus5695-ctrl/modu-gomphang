@@ -61,18 +61,21 @@ export default function V2AreaHubView({ candidate, provinceCode, district }: V2A
     : [];
   const dongs = district ? getDongsForDistrictV2(district.regionId) : [];
   const districtServiceLinks = district ? getServiceLinksForRegionV2(district) : [];
-  const fallbackServiceLinks =
-    district && districtServiceLinks.length === 0
-      ? SERVICE_REGISTRY_V2.filter((svc) => {
-          const href = buildServicePathV2(svc.slug);
-          const cand = href ? getPageCandidateByPath(href) : null;
-          return isCandidateAccessibleV2(cand);
-        }).map((svc) => ({
-          label: `${district.name} ${svc.displayName} 안내`,
-          href: buildServicePathV2(svc.slug) ?? `/services/${svc.slug}`,
-        }))
-      : [];
-  const displayServiceLinks = districtServiceLinks.length > 0 ? districtServiceLinks : fallbackServiceLinks;
+  const regionalServiceSlugsPresent = new Set(
+    districtServiceLinks.map((item) => item.href.split('/')[2]).filter(Boolean)
+  );
+  const supplementaryServiceLinks = district
+    ? SERVICE_REGISTRY_V2.filter((svc) => {
+        if (regionalServiceSlugsPresent.has(svc.slug)) return false;
+        const href = buildServicePathV2(svc.slug);
+        const cand = href ? getPageCandidateByPath(href) : null;
+        return isCandidateAccessibleV2(cand);
+      }).map((svc) => ({
+        label: `${district.name} ${svc.displayName} 안내`,
+        href: buildServicePathV2(svc.slug) ?? `/services/${svc.slug}`,
+      }))
+    : [];
+  const displayServiceLinks = [...districtServiceLinks, ...supplementaryServiceLinks];
 
   return (
     <div className="flex min-h-screen flex-col font-sans antialiased overflow-x-hidden">

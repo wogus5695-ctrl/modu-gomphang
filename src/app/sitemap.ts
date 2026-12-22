@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { portfolioCases } from '@/data/portfolio';
 import { services } from '@/data/services';
 import { SEOUL_DATA, NEW_REGIONS_DATA, EXPANSION_REGIONS_DATA, SERVICES, WATERPROOF_SERVICES } from '@/data/sitemapKeywords';
-import { PHASE1_APPROVED_CANONICAL_PATHS_V2, PHASE1_PUBLICATION_ENABLED_V2 } from '@/data/v2/publication.registry';
+import { ALL_APPROVED_CANONICAL_PATHS_V2, PHASE1_PUBLICATION_ENABLED_V2 } from '@/data/v2/publication.registry';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://sinbiroo.co.kr';
@@ -138,15 +138,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const seenUrls = new Set(legacyEntries.map((item) => item.url));
   const v2Phase1Urls: MetadataRoute.Sitemap = [];
 
-  for (const canonicalPath of PHASE1_APPROVED_CANONICAL_PATHS_V2) {
+  for (const canonicalPath of ALL_APPROVED_CANONICAL_PATHS_V2) {
     const fullUrl = `${baseUrl}${canonicalPath}`;
     if (seenUrls.has(fullUrl)) continue;
     seenUrls.add(fullUrl);
+    const isRepService = /^\/services\/[^/]+$/.test(canonicalPath);
     v2Phase1Urls.push({
       url: fullUrl,
       lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: canonicalPath.startsWith('/services/') ? 0.9 : 0.8,
+      changeFrequency: isRepService ? 'weekly' : 'monthly',
+      priority: isRepService ? 0.9 : 0.8,
     });
   }
 

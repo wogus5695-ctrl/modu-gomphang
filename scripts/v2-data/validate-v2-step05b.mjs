@@ -185,8 +185,8 @@ test('C_PUBLICATION_QA_MODE', 'Local QA mode defaults OFF and is strictly blocke
 test('C_PUBLICATION_QA_MODE', 'Unpublished V2 candidates are inaccessible when Local QA Mode is OFF', () => {
   const prev = process.env.RAINGUARD_V2_LOCAL_QA;
   delete process.env.RAINGUARD_V2_LOCAL_QA;
-  // STEP 10A: Phase-2 SERVICE_AREA & Yangcheon HOLD remain strictly inaccessible when QA OFF
-  const unpublishedRegional = resolver.getPageCandidateByPath('/services/window-caulking/seoul/gangdonggu');
+  // STEP 10C: Unpublished S02 regional & Yangcheon HOLD remain strictly inaccessible when QA OFF
+  const unpublishedRegional = resolver.getPageCandidateByPath('/services/rooftop-waterproofing/incheon/yeonsugu/songdodong');
   const holdHub = resolver.getPageCandidateByPath('/areas/seoul/yangcheongu');
   assert.equal(navHubs.isCandidateAccessibleV2(unpublishedRegional), false);
   assert.equal(navHubs.isCandidateAccessibleV2(holdHub), false);
