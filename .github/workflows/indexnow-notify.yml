@@ -1,0 +1,177 @@
+name: Rainguard IndexNow Notify (Production)
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Execution mode (incremental | baseline | retry-pending)'
+        required: true
+        default: 'incremental'
+        type: choice
+        options:
+          - incremental
+          - baseline
+          - retry-pending
+      dry_run:
+        description: 'Dry run only (true = 0 actual IndexNow API calls)'
+        required: true
+        default: true
+        type: boolean
+      allow_large_batch:
+        description: 'Allow existing bulk UPDATED > 300 URLs'
+        required: false
+        default: false
+        type: boolean
+      include_l3_global:
+        description: 'Include L3 global content changes for all regional pages'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: rainguard-indexnow-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  deployments: read
+
+jobs:
+  indexnow-notify:
+    if: >-
+      github.repository == 'wogus5695-ctrl/modu-gomphang' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'deployment_status' &&
+          github.event.deployment_status.state == 'success' &&
+          github.event.deployment_status.environment == 'Production'
+        )
+      )
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Production source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'deployment_status' && github.event.deployment.sha || 'main' }}
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Determine Effective Safety Mode
+        id: mode
+        shell: bash
+        env:
+          LIVE_ENABLED: ${{ vars.RAINGUARD_INDEXNOW_LIVE_ENABLED }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_MODE: ${{ inputs.mode }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            MODE="${INPUT_MODE:-incremental}"
+
+            if [ "$INPUT_DRY_RUN" = "false" ] && [ "$LIVE_ENABLED" = "true" ]; then
+              DRY_RUN="false"
+            else
+              DRY_RUN="true"
+            fi
+          else
+            MODE="incremental"
+
+            if [ "$LIVE_ENABLED" = "true" ]; then
+              DRY_RUN="false"
+            else
+              DRY_RUN="true"
+            fi
+          fi
+
+          MAIN_HEAD=$(git rev-parse origin/main)
+          TARGET_SHA=$(git rev-parse HEAD)
+
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          echo "main_head=$MAIN_HEAD" >> "$GITHUB_OUTPUT"
+          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+
+          echo "Effective mode=$MODE dry_run=$DRY_RUN target=$TARGET_SHA main=$MAIN_HEAD"
+
+      - name: Checkout dedicated state branch
+        id: state_branch
+        shell: bash
+        run: |
+          mkdir -p /tmp/indexnow-state
+
+          if git ls-remote --exit-code --heads origin indexnow-state >/dev/null 2>&1; then
+            git fetch origin indexnow-state
+            git worktree add /tmp/indexnow-state origin/indexnow-state --detach
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "State branch indexnow-state does not exist."
+
+            if [ "${{ steps.mode.outputs.mode }}" != "baseline" ]; then
+              echo "FAIL_CLOSED: Dedicated state branch indexnow-state is missing." >&2
+              exit 1
+            fi
+          fi
+
+      - name: Run Rainguard IndexNow Pipeline
+        id: run_pipeline
+        shell: bash
+        env:
+          INDEXNOW_DRY_RUN: ${{ steps.mode.outputs.dry_run }}
+          TARGET_COMMIT: ${{ steps.mode.outputs.target_sha }}
+          EXPECTED_MAIN_COMMIT: ${{ steps.mode.outputs.main_head }}
+        run: |
+          set -o pipefail
+
+          node scripts/indexnow/submit-and-state.mjs \
+            --mode="${{ steps.mode.outputs.mode }}" \
+            --dry-run="${{ steps.mode.outputs.dry_run }}" \
+            --state-dir="/tmp/indexnow-state" \
+            --allow-large-batch="${{ inputs.allow_large_batch || 'false' }}" \
+            --include-l3-global="${{ inputs.include_l3_global || 'false' }}" \
+            | tee /tmp/indexnow-run-result.json
+
+      - name: Persist updated state to indexnow-state branch
+        if: (success() || failure()) && steps.mode.outputs.dry_run == 'false' && steps.state_branch.outputs.exists == 'true'
+        shell: bash
+        run: |
+          cd /tmp/indexnow-state
+
+          if [ ! -f baseline-manifest.json ] && [ ! -f pending-submissions.json ]; then
+            echo "No state files to persist."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B indexnow-state
+
+          git add baseline-manifest.json submission-history.jsonl pending-submissions.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(indexnow): update state for ${{ steps.mode.outputs.target_sha }}"
+            git push origin HEAD:indexnow-state
+          else
+            echo "No state changes to commit."
+          fi
+
+      - name: Upload IndexNow Run Audit Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rainguard-indexnow-run-${{ github.run_id }}
+          path: |
+            /tmp/indexnow-run-result.json
+            /tmp/indexnow-state/pending-submissions.json
+          retention-days: 30
+          if-no-files-found: ignore
