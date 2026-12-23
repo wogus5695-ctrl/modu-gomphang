@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import runAllSitemapValidation from "@/lib/testRunner";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function SitemapCheckPage() {
   const results = runAllSitemapValidation();
