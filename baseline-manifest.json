@@ -1,9 +1,9 @@
 {
   "schemaVersion": "RAINGUARD_INDEXNOW_MANIFEST_V1",
   "siteHost": "sinbiroo.co.kr",
-  "sourceCommit": "b130d011924f58a017131be44abba21d4f854369",
-  "productionDeploymentId": "dpl_PZDZaznWyJ1H1VNBMLLST9DAZAmq",
-  "generatedAt": "2026-12-23T14:03:54.960Z",
+  "sourceCommit": "4167a1d382c8a99ce445b3de673ad44a4972f5f2",
+  "productionDeploymentId": "dpl_2Ym3pJ8zBnaHUjjArgZpJDTRQz4w",
+  "generatedAt": "2026-12-25T04:09:33.869Z",
   "globalContentHash": "29a5d3517c6b2b0f39631aa41db59096aac282d7ea7ebc4a8cb40c24657b3377",
   "counts": {
     "publicUrls": 3972,
